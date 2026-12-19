@@ -56,7 +56,7 @@ function detail(l,t,i){let s=dataset(t,l),r=s.r[i];modal(r[0],`<div class="title
 function compare(){let s=dataset(),a=ordered(s,rank(T));page.innerHTML+=`<article class="panel pad"><div class="title"><h2>Sammenlign</h2>${types()}</div><div class="form gap">${['left','right'].map((id,j)=>`<select id="${id}" aria-label="Valg ${j+1}" onchange="draw()">${a.map(({r,i},k)=>`<option value="${i}" ${j===k?'selected':''}>${esc(r[0])} ${T&&L!==5?'· '+esc(r[1]):''}</option>`).join('')}</select>`).join('')}</div><div class="comp gap"></div><footer>${T&&L<5?notes(s):s.date}</footer></article>`;draw()}
 function draw(){let s=dataset(),x=$('#left'),y=$('#right');if(x.value===y.value&&y.length>1){let other=document.activeElement===y?x:y;other.selectedIndex=x.selectedIndex===0?1:0;}$('.comp').innerHTML=(T&&L<5?[0,1,8,9,10,11,12,2,3,4,5,6,7,13,14,15]:s.head.map((_,j)=>j)).map(j=>`<b>${cell(s.r[x.value],j,T&&L<5)}</b><span>${s.head[j]}</span><b>${cell(s.r[y.value],j,T&&L<5)}</b>`).join('')}
 function matches(fn){return db.flatMap((z,l)=>z.flatMap(({r},t)=>r.map((row,i)=>fn(row,l,t)?`<button class="stat" onclick="detail(${l},${t},${i})">${esc(row[0])}<small>${names[l]} · ${kind(t,l)}</small></button>`:'').filter(Boolean)))}
-$('#query').oninput=e=>{let q=norm(e.target.value.trim()),h=$('#hits');h.hidden=!q;if(q)h.innerHTML=matches(r=>norm(r[0]).includes(q)).slice(0,9).join('')||'Ingen treff'}
+$('#query').oninput=e=>{if(!db)return;let q=norm(e.target.value.trim()),h=$('#hits');h.hidden=!q;if(q)h.innerHTML=matches(r=>norm(r[0]).includes(q)).slice(0,9).join('')||'Ingen treff'}
 document.addEventListener('click',e=>{if(!e.target.closest('#search'))$('#hits').hidden=true;if(!e.target.closest('aside,#menu'))document.body.classList.remove('open')})
 document.onkeydown=e=>{if(e.key==='Escape')$('#hits').hidden=true;if(e.key==='/'&&!dlg.open&&!e.target.matches('input,textarea')){e.preventDefault();$('#query').focus()}}
 
@@ -72,10 +72,10 @@ for(let b of log)if([1,2].includes(b.status)){amount+=b.stake;profit+=b.stake*(b
 p.innerHTML=`<article class="panel pad"><div class="title"><h2>Resultat　${fmt(profit)} kr</h2><b>ROI　${amount?fmt(profit/amount*100)+' %':'–'}</b></div><p>Avgjort innsats ${fmt(amount)} kr. Åpne og annullerte spill er utelatt. Historikken lagres i denne nettleseren.</p><form class="form" id="bet"><label>Kamp og utfall<input required name="pick" maxlength="110"></label><label>Dato<input type="date" name="day" required value="${new Date().toLocaleDateString('sv-SE')}"></label><label>Odds<input name="odds" type="number" min="1.01" step="any" required></label><label>Innsats i kr<input name="stake" type="number" min=".01" step=".01" required></label><button class="solid">Registrer spill</button></form></article><div class="panel gap scroll"><table><tr><th></th><th>Spill</th><th>Dato</th><th>Odds</th><th>Innsats</th><th>Status</th><th></th></tr>${log.map((b,i)=>`<tr><td></td><td>${esc(b.pick)}</td><td>${esc(b.day)}</td><td>${fmt(b.odds)}</td><td>${fmt(b.stake)}</td><td><select onchange="log[${i}].status=+this.value;save('log',log);personal()">${['Åpen','Vunnet','Tapt','Annullert'].map((x,j)=>`<option value="${j}" ${j===b.status?'selected':''}>${x}</option>`).join('')}</select></td><td><button onclick="if(confirm('Slette spillet?')){log.splice(${i},1);save('log',log);personal()}">Slett</button></td></tr>`).join('')}</table></div>`
 $('#bet').onsubmit=e=>{e.preventDefault();let b=Object.fromEntries(new FormData(e.target));log.unshift({...b,stake:+b.stake,odds:+b.odds,status:0});save('log',log);personal()}
 }
-function sources(t=T){
+function sources(t=T){if(!db)return;
 let s=db[L][t],link=L<5?'https://www.fotmob.com/leagues/'+codes[L]+'/overview/'+['premier-league','bundesliga','laliga','serie-a','ligue-1'][L]:L===5?'https://www.nfl.com/stats/':'https://www.nba.com/stats/'
 modal('Oppdater data',`<div class="title"><b>${names[L]}</b><select aria-label="Datasett" onchange="sources(+this.value)">${db[L].map((x,i)=>`<option value="${i}" ${i===t?'selected':''}>${kind(i)}</option>`).join('')}</select></div>
-<p>${s.r.length} rader · ${s.custom?'Importert ':L>=5?'Kilde lest ': 'Tall per '}${s.date}. Dette er et lagret uttrekk. Kildene kan ha nyere tall.</p>
+<p><b>${s.custom?"Egen import":base[L][t].origin}</b> · ${s.r.length} rader · ${s.custom?'Importert ':L>=5?'Kilde lest ': 'Tall per '}${s.date}. Siden sjekker GitHub ved åpning. Last inn på nytt for å se etter nyere tall. Egne importer har prioritet.</p>
 ${t&&L<5?`<a href="${base[L][t].sb}" target="_blank" rel="noopener">StatsBench ↗</a><p>${notes(s)} Legg inn kamper for snitt og sesongtotaler i de siste fem kolonnene. Import fra StatsNext alene gir ikke kampsnitt.</p>`:''}<a href="${s.url}" rel="noopener" target="_blank">${new URL(s.url).hostname} ↗</a><a href="${link}" rel="noopener" target="_blank">${L<5?'FotMob':names[L]} ↗</a>
 <p>Last ned tabellen, oppdater den i et regneark og importer på nytt. Behold overskriftene og bruk semikolon eller tabulator. Tomme tallfelt vises som manglende data.</p>
 <button class="outline" onclick="download(${t})">↓ Last ned CSV</button>
@@ -102,8 +102,42 @@ function importRows(t){
 try{let s=base[L][t],r=parseRows(convert($('#paste').value,s,t),s)
 if(!confirm('Erstatte '+kind(t)+' med '+r.length+' rader?'))return
 let x={...s,r,custom:true,date:new Date().toLocaleDateString('nb-NO')};save('data'+L+t,x);db[L][t]=x;go(L,t?'Spillere':'Lag',t)}catch(e){$('#err').textContent=e.message}}
-Promise.all(names.map((n,i)=>fetch(i+'.json').then(r=>r.json()))).then(d=>{base=d;db=d.map((a,i)=>a.map((s,j)=>hydrate(s,read('data'+i+j,null))));go(0)}).catch(e=>{page.textContent='Kunne ikke laste statistikken. Last inn siden på nytt.';console.error(e)})
-
+function validated(local,incoming){
+ if(!Array.isArray(incoming)||incoming.length!==local.length)throw Error('Datasett')
+ return local.map((s,j)=>{
+  let {head,r,date,sd}=incoming[j]
+  if(JSON.stringify(head)!==JSON.stringify(s.head)||!Array.isArray(r)||r.length<s.r.length*.7||r.length>2500)throw Error('Tabell')
+  for(let stamp of s.sb?[date,sd]:[date]){
+   if(!/^\d{1,2}\. [a-zæøå]{3,6}\.? 202[67]$/.test(stamp))throw Error('Dato')
+  }
+  let textCols=head.map((_,k)=>s.r.some(x=>typeof x[k]==='string'))
+  for(let x of r){
+   if(!Array.isArray(x)||x.length!==head.length||!x[0]||x.some((v,k)=>textCols[k]?
+     typeof v!=='string'||v.length>110||/^[=+@-]|[<>;\r\n\t]/.test(v):v!==null&&!Number.isFinite(v)))throw Error('Rad')
+  }
+  return {...s,r,date,...(s.sb?{sd}:{})}
+ })
+}
+async function loadLeague(i){
+ const local=await (await fetch(i+'.json')).json()
+ const key='ft-snapshot-'+i
+ try{
+  const result=await fetch('https://raw.githubusercontent.com/theoklems/Formtall/main/dist/'+i+'.json',
+   {signal:AbortSignal.timeout(6500),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'})
+  if(!result.ok)throw Error('GitHub')
+  const fresh=validated(local,await result.json())
+  try{localStorage.setItem(key,JSON.stringify(fresh))}catch{}
+  return fresh.map(s=>({...s,origin:'GitHub'}))
+ }catch{
+  try{return validated(local,JSON.parse(localStorage.getItem(key))).map(s=>({...s,origin:'Sist hentet kopi'}))}
+  catch{return local.map(s=>({...s,origin:'Innebygd kopi'}))}
+ }
+}
+Promise.all(names.map((_,i)=>loadLeague(i))).then(d=>{
+ base=d
+ db=d.map((a,i)=>a.map((s,j)=>hydrate(s,read('data'+i+j,null))))
+ go(0)
+}).catch(e=>{page.textContent='Kunne ikke laste statistikken. Last inn siden på nytt.';console.error(e)})
 function convert(txt,s,t){
 if(!txt.includes('\t')||txt.trimStart().startsWith(s.head[0]+'\t'))return txt
 let out=[]

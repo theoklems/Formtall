@@ -22,7 +22,7 @@ python -m http.server 8000 --directory dist --bind 127.0.0.1
 
 ## Daglig oppdatering
 
-[Oppdater Formtall](https://github.com/theoklems/Formtall/actions/workflows/formtall.yml) er satt opp for kl. 08.23 i Europe/Oslo. GitHub kan forsinke kjøringen. Velg **Run workflow** på main for å kjøre manuelt. Jobben bruker GitHubs innebygde tilgang til repoet og trenger ingen personlige nøkler. Den lagrer bare endrede JSON-filer på main. Ingen automatisk publisering til ChatGPT Sites.
+[Oppdater Formtall](https://github.com/theoklems/Formtall/actions/workflows/formtall.yml) er satt opp for kl. 08.23 i Europe/Oslo. GitHub kan forsinke kjøringen. Velg **Run workflow** på main for å kjøre manuelt. Jobben bruker GitHubs innebygde tilgang til repoet og trenger ingen personlige nøkler. Den lagrer bare endrede JSON-filer på main. Den private nettsiden henter JSON fra GitHub ved åpning. Ved nettfeil bruker den siste validerte kopi eller innebygde data. Kodeendringer må publiseres separat.
 
 Jobben gjelder sesongen 2026/27 (NFL 2026). Etter 30. juni 2027 må sesong, klubber og kildeadresser gjennomgås. På en maskin med Python 3.12 kan du kjøre fra prosjektmappen:
 
