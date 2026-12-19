@@ -1,0 +1,44 @@
+name: Oppdater Formtall
+on:
+  schedule:
+    - cron: '23 8 * * *'
+      timezone: Europe/Oslo
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/update.py', '.github/workflows/formtall.yml']
+
+permissions:
+  contents: write
+concurrency:
+  group: formtall-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install beautifulsoup4==4.14.3
+      - name: Hent og kontroller statistikk
+        id: refresh
+        continue-on-error: true
+        run: python scripts/update.py
+      - name: Lagre kontrollerte tabeller
+        run: |
+          git add -- dist/[0-6].json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Oppdater sportsstatistikk"
+            git push origin HEAD:main
+          fi
+      - name: Varsle om manglende oppdateringer
+        if: steps.refresh.outcome == 'failure'
+        run: exit 1
+

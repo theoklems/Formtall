@@ -15,7 +15,27 @@ python -m http.server 8000 --directory dist --bind 127.0.0.1
 ## Statistikk og lagring
 
 - Mappen `dist` inneholder hele den statiske nettsiden. Den krever ingen bygging eller API-nøkler.
-- Filene `0.json` til `6.json` inneholder lagrede data fra desember 2026 i samme rekkefølge som ligaene ovenfor. Kilder og datoer vises i appen.
+- Filene `0.json` til `6.json` inneholder statistikk for sesongen 2026/27 i samme rekkefølge som ligaene ovenfor. Kilder og datoer vises i appen.
 - Velg **Spillere → Per kamp** i en fotballiga for å se gule kort, taklinger, skudd og skudd på mål per opptreden.
 - **Oppdater data** støtter manuell import. Favoritter, importerte tabeller og spillhistorikk lagres lokalt i nettleseren og følger ikke med når du bytter nettadresse.
 - Endringer i dette repoet publiseres ikke automatisk til den private Formtall-siden.
+
+## Daglig oppdatering
+
+[Oppdater Formtall](https://github.com/theoklems/Formtall/actions/workflows/formtall.yml) er satt opp for kl. 08.23 i Europe/Oslo. GitHub kan forsinke kjøringen. Velg **Run workflow** på main for å kjøre manuelt. Jobben bruker GitHubs innebygde tilgang til repoet og trenger ingen personlige nøkler. Den lagrer bare endrede JSON-filer på main. Ingen automatisk publisering til ChatGPT Sites.
+
+Jobben gjelder sesongen 2026/27 (NFL 2026). Etter 30. juni 2027 må sesong, klubber og kildeadresser gjennomgås. På en maskin med Python 3.12 kan du kjøre fra prosjektmappen:
+
+```sh
+python -m pip install beautifulsoup4==4.14.3
+python scripts/update.py
+```
+
+Kontrollene avviser blant annet feil tabellstruktur, tilbakegang i antall lagkamper og store bortfall av spillere. Ved kildefeil beholdes berørte tabeller, andre gyldige oppdateringer lagres og jobben melder feil. Se Actions-loggen. Egne importer i nettleseren har prioritet inntil de tilbakestilles.
+
+### Kilder og avgrensninger
+
+- Fotballtabeller beregnes fra [open-matchday](https://github.com/oladeeayo/open-matchday) for ikke-kommersiell bruk med kreditering. Tabellen bruker poeng, målforskjell og scorede mål. Særregler, innbyrdes oppgjør og poengtrekk kan gi andre offisielle plasseringer.
+- [StatsNext](https://statsnext.com/) gir sesongtall. [StatsBench](https://blog.statsbench.com/) gir kampgrunnlag, kort, taklinger, skudd, skudd på mål samt NBA-spillere. Navnevarianter står i scripts/names.json. Manglende felt beholdes tomme. Datoene for disse tabellene er kildenes egne.
+- [nflverse](https://github.com/nflverse/nflverse-data) og [nfldata](https://github.com/nflverse/nfldata) gir NFL-resultater, sesongtall og enkeltspill. [SportsDataverse](https://github.com/sportsdataverse/sportsdataverse-data) leverer NBA-tabellen. For tabeller uten egen kildedato vises datoen da dataene sist ble endret lokalt.
+- Bruken er til personlig, ikke-kommersiell statistikk. Kildenes egne vilkår gjelder.
