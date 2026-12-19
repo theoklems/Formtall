@@ -4,6 +4,16 @@ Norsk statistikkoversikt for Premier League, Bundesliga, La Liga, Serie A, Ligue
 
 ## Kjør lokalt
 
+### Windows
+
+1. Installer [Python 3](https://www.python.org/downloads/) hvis du ikke allerede har det.
+2. [Last ned prosjektet som ZIP](https://github.com/theoklems/Formtall/archive/refs/heads/main.zip) og velg **Pakk ut alle**.
+3. Dobbeltklikk på **Start_Formtall.bat** i den utpakkede mappen. Filen skal ligge ved siden av mappen `dist`.
+
+Nettleseren åpner [Formtall lokalt](http://localhost:8000/). La kommandovinduet stå åpent mens du bruker siden. Lukk det for å stoppe serveren. Hvis port 8000 er opptatt, sjekk om Formtall allerede kjører i et annet vindu.
+
+### Manuell oppstart
+
 Start en lokal webserver fra prosjektmappen med Python 3.
 
 ```sh
